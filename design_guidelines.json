@@ -1,0 +1,129 @@
+{
+  "theme_and_archetype": {
+    "domain": "Enterprise SaaS / Post-Sales CRM",
+    "theme": "DARK",
+    "archetype": "High-Contrast Swiss / Performance Pro Hybrid (Professional Black & Green)",
+    "description": "A totally professional, high-end Dark Mode SaaS look. Deep obsidian base with electric green accents for a tactical, command-center feel without losing corporate authority. Avoids 'gamer' neon vibes; keeps it grounded and sharp."
+  },
+  "typography": {
+    "fonts": {
+      "headings": {
+        "family": "Outfit",
+        "fallback": "sans-serif",
+        "usage": "Use for all H1, H2, H3. Apply tracking-tight for sizes > 32px."
+      },
+      "body": {
+        "family": "IBM Plex Sans",
+        "fallback": "sans-serif",
+        "usage": "Use for all paragraphs, labels, and small text. Ensure tracking-normal."
+      },
+      "mono": {
+        "family": "JetBrains Mono",
+        "usage": "Use for data points, KPIs, tags, and small utility numbers."
+      }
+    },
+    "scale": {
+      "h1": "text-4xl sm:text-5xl lg:text-6xl tracking-tighter font-semibold",
+      "h2": "text-2xl sm:text-3xl lg:text-4xl tracking-tight font-medium",
+      "h3": "text-xl sm:text-2xl font-medium",
+      "body": "text-base text-gray-300",
+      "small": "text-sm text-gray-400"
+    }
+  },
+  "colors": {
+    "background": {
+      "default": "#050505",
+      "card": "#0A0A0A",
+      "glass": "bg-black/60 backdrop-blur-xl"
+    },
+    "brand": {
+      "primary": "#10B981",
+      "primary_hover": "#34D399",
+      "primary_muted": "rgba(16, 185, 129, 0.1)"
+    },
+    "text": {
+      "primary": "#FFFFFF",
+      "secondary": "#A1A1AA",
+      "muted": "#71717A",
+      "inverse": "#000000"
+    },
+    "border": {
+      "default": "#27272A",
+      "highlight": "#3F3F46"
+    },
+    "status": {
+      "success": "#10B981",
+      "warning": "#F59E0B",
+      "danger": "#EF4444",
+      "bronze": "#CD7F32",
+      "silver": "#C0C0C0",
+      "gold": "#FFD700"
+    }
+  },
+  "spacing_and_layout": {
+    "philosophy": "Generous spacing on landing pages (p-12, p-20). Dense, compact data hierarchy on the dashboard (p-4, p-6).",
+    "grids": {
+      "landing_page": "Use 'TETRIS' Grid. Asymmetrical grid-cols-1 md:grid-cols-12 with wide gaps (gap-8). Mix col-span-4, col-span-8 to create tension.",
+      "dashboard": "Use 'CONTROL ROOM' Grid. grid-cols-1 md:grid-cols-4 with tight gaps (gap-4). Full height cards (h-full)."
+    },
+    "containers": "Max-width screen-xl for landing page, full width for dashboard with padding.",
+    "alignment": "Left-align all dense content and typography. Only center elements if it's a specific artistic hero section."
+  },
+  "surfaces": {
+    "cards": "Flat background (#0A0A0A), 1px solid border (#27272A). No shadow for resting state. Hover state: -translate-y-1, border becomes #10B981/50.",
+    "header": "Crystal Glass: bg-black/60 backdrop-blur-xl border-b border-white/10.",
+    "buttons": "Primary: bg-[#10B981] text-black hover:bg-[#34D399]. Secondary: bg-transparent border border-[#27272A] text-white hover:border-[#10B981]."
+  },
+  "components": {
+    "landing_page": {
+      "strategy": "Custom HTML/Tailwind. Do not use Shadcn layout components. Use pure divs for overlapping and asymmetry.",
+      "hero": "Dark overlay on hero image (bg-black/40). Strong H1 left-aligned.",
+      "pricing": "3 tiers (Básico, Master, Plus). 'Master' tier should be highlighted with #10B981 border and subtle green glow."
+    },
+    "dashboard": {
+      "strategy": "Shadcn/UI components heavily customized to match Dark/Green theme.",
+      "data_display": "Go cardless where possible, or use sharp-edged borders (rounded-md max).",
+      "funnel": "Kanban-style boards for Novo, Em Atendimento, Orçamento Feito, Ganho, Perdido.",
+      "agenda": "Use Shadcn calendar, customized to show dark theme properly."
+    }
+  },
+  "media": {
+    "image_urls": [
+      {
+        "url": "https://images.unsplash.com/photo-1515703944563-dbcfbf121b3d?crop=entropy&cs=srgb&fm=jpg&ixid=M3w3NTY2NzV8MHwxfHNlYXJjaHwxfHxtb2Rlcm4lMjBvZmZpY2UlMjBkYXJrfGVufDB8fHx8MTc4MTAxNTk0N3ww&ixlib=rb-4.1.0&q=85",
+        "category": "hero_background",
+        "description": "Dark room with glass panels, perfect for the landing page hero section background with a bg-black/50 overlay."
+      },
+      {
+        "url": "https://images.unsplash.com/photo-1672380135241-c024f7fbfa13?crop=entropy&cs=srgb&fm=jpg&ixid=M3w3NDk1Nzl8MHwxfHNlYXJjaHwyfHxidXNpbmVzcyUyMGhhbmRzaGFrZXxlbnwwfHx8fDE3ODEwMTU5NDd8MA&ixlib=rb-4.1.0&q=85",
+        "category": "features_trust",
+        "description": "Business handshake, use for the 'Gestão de Leads' or 'Orçamentos Ganhos' feature section on the landing page."
+      },
+      {
+        "url": "https://images.unsplash.com/photo-1633098096956-afdc8bcc8552?crop=entropy&cs=srgb&fm=jpg&ixid=M3w4NTYxODd8MHwxfHNlYXJjaHwzfHxncmVlbiUyMGFic3RyYWN0JTIwdGVjaG5vbG9neXxlbnwwfHx8fDE3ODEwMTU5NDh8MA&ixlib=rb-4.1.0&q=85",
+        "category": "abstract_tech",
+        "description": "Green abstract technology. Use as a background pattern or feature highlight image for the Dashboard analytics intro."
+      },
+      {
+        "url": "https://images.unsplash.com/photo-1560250097-0b93528c311a?crop=entropy&cs=srgb&fm=jpg&ixid=M3w4NjAzMjV8MHwxfHNlYXJjaHwzfHxwcm9mZXNzaW9uYWwlMjBwb3J0cmFpdHxlbnwwfHx8fDE3ODEwMTU5NDd8MA&ixlib=rb-4.1.0&q=85",
+        "category": "user_avatar",
+        "description": "Professional man, use for the demo dashboard user avatar or testimonial."
+      }
+    ],
+    "icons": {
+      "library": "lucide-react",
+      "instructions": "Use Lucide React for all icons. Ensure stroke-width is set to 1.5 for a sleeker look."
+    }
+  },
+  "instructions_to_main_agent": {
+    "1": "You are dealing with .js files, NOT .tsx files. Use standard React JSX inside .js files. Do not write TypeScript.",
+    "2": "Create a hybrid fullstack app: a public Landing Page for 'Conect+' with plans (Básico, Master, Plus) and a completely separate SaaS Dashboard route (e.g., /dashboard).",
+    "3": "Dashboard KPIs must include: Budgets made, New Clients, Birthdays, Anniversaries (6mo, 1yr, 5yr) with AI message triggers, and Tier system (Bronze, Silver, Gold).",
+    "4": "Dashboard must include a Sales Funnel (Kanban: Novo, Em Atendimento, Orçamento Feito, Ganho, Perdido) and a separate Appointments Calendar for technical/maintenance visits.",
+    "5": "MUST include a WhatsApp dispatch history view and a Notification bell with active badge.",
+    "6": "Apply the 'data-testid' attribute in kebab-case to all interactive elements, buttons, links, form inputs, and key KPI cards.",
+    "7": "Do NOT use generic placeholders (like placehold.it). STRICTLY use the provided 'image_urls'.",
+    "8": "Never center text by default. Maintain an asymmetrical, tension-driven layout for marketing sections.",
+    "9": "Adhere strictly to the black and green color scheme provided. Do not invent arbitrary colors."
+  }
+}
