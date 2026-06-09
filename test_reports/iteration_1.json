@@ -1,0 +1,37 @@
+{
+  "summary": "Backend: 16/16 pytest passing (auth, leads CRUD, visitas+notifications, disparos, AI gen for 5 tipos, dashboard stats, auth guard). Frontend: Landing OK with all 3 plans (Básico/Master/Plus), Login OK with admin creds redirects to /dashboard, Leads page loads with new-lead-btn opening modal correctly. Issues found in frontend testability.",
+  "backend_issues": {
+    "critical": [],
+    "minor": [
+      {"endpoint": "/api/notifications", "issue": "Returns object {items, unread} not a list - inconsistent with other list endpoints; documented but worth noting"}
+    ]
+  },
+  "frontend_issues": {
+    "ui_bugs": [
+      {"component": "Leads Novo Lead Modal", "issue": "Form inputs lack data-testid and name attributes; only placeholders are present (Nome completo*, WhatsApp*, etc). Hard to test reliably.", "selector": "modal inputs in /leads", "priority": "MEDIUM"},
+      {"component": "Dashboard", "issue": "Dashboard rendered 'Carregando...' state during test - KPI labels (Novos Clientes, Orçamentos, Faturamento, Conversão) not found in DOM at time of check. May indicate slow stats load or different label text in UI", "selector": "main dashboard area", "priority": "MEDIUM"}
+    ],
+    "integration_issues": [],
+    "design_issues": []
+  },
+  "test_report_links": ["/app/backend/tests/test_conectplus_backend.py", "/app/test_reports/pytest/pytest_results.xml"],
+  "action_items": [
+    "Add data-testid + name attributes to Novo Lead form inputs (nome_completo, telefone_whatsapp, email, status_funil, tier, valor_orcamento, submit) to enable robust UI testing",
+    "Verify Dashboard KPI cards render with expected labels (Novos Clientes, Orçamentos Feitos, Faturamento, Taxa Conversão) - test saw 'Carregando...' likely due to stats fetch latency; consider adding skeleton with data-testid",
+    "Frontend tests for Notifications panel click, Agenda 'Agendar Visita', Disparos 'Novo Disparo' + AI generation, Logout, and protected route redirect were NOT fully exercised due to modal overlay from earlier step blocking the bell click. Re-run after adding data-testids."
+  ],
+  "critical_code_review_comments": [
+    "server.py is 469 lines - acceptable but consider splitting routes by domain (auth, leads, visitas, disparos, ai, dashboard) for maintainability",
+    "AI endpoint has good fallback for failures (returns Portuguese fallback messages)",
+    "MongoDB _id properly excluded in all responses (find with projection {_id:0} or .pop)",
+    "JWT auth supports both Bearer header and httpOnly cookie - cookie set with secure=True, samesite=none which works on https preview"
+  ],
+  "updated_files": ["/app/backend/tests/test_conectplus_backend.py"],
+  "success_rate": {"backend": "100% (16/16)", "frontend": "~60% (landing, login, leads-modal-open verified; dashboard KPIs / agenda / disparos / logout not fully verified)"},
+  "test_credentials": "admin@conectplus.com / admin123 (works)",
+  "seed_data_creation": "Backend tests create TEST-prefixed leads and clean them up; admin user auto-seeded by backend startup",
+  "retest_needed": true,
+  "main_agent_can_self_test": true,
+  "context_for_next_testing_agent": "Backend fully green via /app/backend/tests/test_conectplus_backend.py. For frontend, the Novo Lead modal had no data-testid on form inputs so create-lead flow couldn't be auto-completed. Notifications bell click failed due to a leftover modal overlay (test setup issue). Re-run after main agent adds testids: lead-nome, lead-telefone, lead-email, lead-status, lead-tier, lead-valor, lead-submit. Also confirm dashboard renders past 'Carregando...' within ~3s.",
+  "rca of the issue": "Frontend partial test coverage rooted in (a) missing data-testids on Novo Lead modal form fields, and (b) test sequencing where lead modal remained open while clicking notifications-bell, causing pointer-event interception. Mitigation: add data-testids and close modals between steps."
+}
