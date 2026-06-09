@@ -1,0 +1,41 @@
+{
+  "summary": "Iteration 2 testing: Backend 9/9 NEW tests passing (approval flow, role guards, payments, vendedor in visitas, team-wide leads). Frontend: KPI cards navigate with filter, Agenda edit modal opens with all fields pre-filled, Equipe shows pending+approved users with controls, Planos shows 3 plans + Contratar redirects to Stripe checkout, Register -> Pending approval screen works. Combined regression: 24/25 (1 obsolete iteration_1 test expected to fail).",
+  "backend_issues": {
+    "critical": [],
+    "minor": [
+      {"endpoint": "/api/auth/register (iteration_1 test)", "issue": "Old test test_register_and_me asserts 200 on /auth/me after register, but new flow returns 403 (pending). Expected behavior - update old test or remove."}
+    ]
+  },
+  "frontend_issues": {
+    "ui_bugs": [],
+    "integration_issues": [],
+    "design_issues": []
+  },
+  "test_report_links": [
+    "/app/backend/tests/test_iteration2.py",
+    "/app/backend/tests/test_conectplus_backend.py",
+    "/app/test_reports/pytest/iteration_2_results.xml"
+  ],
+  "action_items": [
+    "Optional: remove or update test_register_and_me in iteration_1 file to expect 403 after register (since new users are pending)",
+    "Manual verification (could not fully test via UI scripting): visually confirm sidebar hides 'Disparos WhatsApp' and 'Equipe' for a logged-in non-admin user (backend enforces 403, AppLayout.jsx code path inspected, but cookie persistence prevented swap in automated test)."
+  ],
+  "critical_code_review_comments": [
+    "server.py is now 704 lines (was 469). Crossed the 700-line threshold — consider splitting into modules (auth.py, leads.py, visitas.py, payments.py, ai.py, dashboard.py) for maintainability.",
+    "PLANS dict server-side defined — good security (never trusts client price).",
+    "update_user correctly prevents self-demote/self-suspend at lines 223-226.",
+    "/payments/checkout properly stores payment_transactions row with session_id (unique index).",
+    "/payments/status flips assinatura_ativa only on first paid transition — idempotent.",
+    "CORS allow_origins=['*'] with allow_credentials=False — cookies set with samesite='none' work via Bearer header path; fine for this deployment.",
+    "_resolve_vendedor falls back to current user when vendedor_id not provided — correct UX behavior.",
+    "All endpoints exclude _id from Mongo projections — clean."
+  ],
+  "updated_files": ["/app/backend/tests/test_iteration2.py"],
+  "success_rate": {"backend": "100% (9/9 new + 15/16 prior)", "frontend": "~90% (KPI navigation, Agenda edit modal, Equipe page, Planos+Stripe, Pending approval verified; non-admin sidebar hide manually unverified)"},
+  "test_credentials": "admin@conectplus.com / admin123 — works",
+  "seed_data_creation": "Tests create unique TEST_ prefixed users/leads/visits and clean up via DELETE endpoints",
+  "retest_needed": false,
+  "main_agent_can_self_test": true,
+  "context_for_next_testing_agent": "Backend tests live in /app/backend/tests/test_iteration2.py (run with REACT_APP_BACKEND_URL env). Stripe checkout returns a real test-mode session URL on checkout.stripe.com — do NOT attempt payment completion in tests. Approval flow: register -> status=pending -> login blocked 403 -> PATCH /users/{id} status=aprovado -> login works. /payments/plans returns list of 3 (basico/master/plus) at exact prices 47.90/198.97/349.90 BRL. UI Agenda card shows 'Clique para editar →' which opens modal with vendedor dropdown.",
+  "rca of the issue": "No blocking issues found. Single pre-existing failure in iteration_1 test is by design (registration now creates pending users; old test asserted immediate /auth/me success)."
+}

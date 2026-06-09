@@ -4,14 +4,7 @@ import { useAuth } from "../lib/auth";
 import api from "../lib/api";
 import { playNotificationSound, requestBrowserNotificationPermission, showBrowserNotification } from "../lib/notify";
 import NotificationModal from "../components/NotificationModal";
-import { LayoutDashboard, Users, Calendar, MessageCircle, LogOut, Bell, Search, Cake, PartyPopper } from "lucide-react";
-
-const NAV = [
-  { to: "/dashboard", icon: LayoutDashboard, label: "Dashboard", testid: "nav-dashboard" },
-  { to: "/leads", icon: Users, label: "Leads & Funil", testid: "nav-leads" },
-  { to: "/agenda", icon: Calendar, label: "Agenda", testid: "nav-agenda" },
-  { to: "/disparos", icon: MessageCircle, label: "Disparos WhatsApp", testid: "nav-disparos" },
-];
+import { LayoutDashboard, Users, Calendar, MessageCircle, LogOut, Bell, Search, Cake, PartyPopper, Shield, CreditCard } from "lucide-react";
 
 const iconForTipo = (tipo) => {
   if (tipo === "aniversario") return Cake;
@@ -28,10 +21,18 @@ export default function AppLayout() {
   const knownIds = useRef(new Set());
   const initialized = useRef(false);
 
+  const NAV = [
+    { to: "/dashboard", icon: LayoutDashboard, label: "Dashboard", testid: "nav-dashboard" },
+    { to: "/leads", icon: Users, label: "Leads & Funil", testid: "nav-leads" },
+    { to: "/agenda", icon: Calendar, label: "Agenda", testid: "nav-agenda" },
+    ...(user?.role === "admin" ? [{ to: "/disparos", icon: MessageCircle, label: "Disparos WhatsApp", testid: "nav-disparos" }] : []),
+    { to: "/equipe", icon: Shield, label: "Equipe", testid: "nav-equipe" },
+    { to: "/planos", icon: CreditCard, label: "Planos", testid: "nav-planos" },
+  ];
+
   const loadNotes = useCallback(async () => {
     try {
       const { data } = await api.get("/notifications");
-      // Detect brand-new notifications (not seen before, and unread)
       if (initialized.current) {
         const newOnes = (data.items || []).filter(n => !knownIds.current.has(n.id) && !n.lida);
         if (newOnes.length > 0) {
@@ -52,15 +53,9 @@ export default function AppLayout() {
     return () => clearInterval(t);
   }, [loadNotes]);
 
-  const handleLogout = async () => {
-    await logout();
-    navigate("/");
-  };
+  const handleLogout = async () => { await logout(); navigate("/"); };
 
-  const markAllRead = async () => {
-    await api.post("/notifications/read-all");
-    loadNotes();
-  };
+  const markAllRead = async () => { await api.post("/notifications/read-all"); loadNotes(); };
 
   const openNote = async (n) => {
     setSelectedNote(n);
@@ -78,7 +73,7 @@ export default function AppLayout() {
           <div className="w-9 h-9 bg-emerald-500 rounded-md flex items-center justify-center font-heading font-bold text-black">C</div>
           <span className="font-heading font-bold text-lg">Conect<span className="text-emerald-500">+</span></span>
         </Link>
-        <nav className="flex-1 py-6 space-y-1 px-3">
+        <nav className="flex-1 py-6 space-y-1 px-3 overflow-y-auto">
           {NAV.map((n) => (
             <NavLink key={n.to} to={n.to} data-testid={n.testid}
               className={({isActive}) => `flex items-center gap-3 px-4 py-2.5 rounded-md text-sm transition ${isActive ? "bg-emerald-500/10 text-emerald-400 border-l-2 border-emerald-500" : "text-zinc-400 hover:bg-white/5 hover:text-white"}`}>
@@ -92,7 +87,10 @@ export default function AppLayout() {
               {user?.nome?.[0]?.toUpperCase() || "U"}
             </div>
             <div className="text-xs flex-1 min-w-0">
-              <div className="font-medium truncate" data-testid="user-name">{user?.nome}</div>
+              <div className="font-medium truncate flex items-center gap-1" data-testid="user-name">
+                {user?.nome}
+                {user?.role === "admin" && <span className="text-yellow-400">★</span>}
+              </div>
               <div className="text-zinc-500 truncate">{user?.cargo_funcao}</div>
             </div>
           </div>
