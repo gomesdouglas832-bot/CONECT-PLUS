@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { Check, ChevronRight, Activity, Calendar, MessageCircle, BarChart3, Bell, Users, Sparkles } from "lucide-react";
+import { Check, ChevronRight, Activity } from "lucide-react";
 
 const PLANS = [
   {
@@ -27,12 +27,31 @@ const PLANS = [
 ];
 
 const FEATURES = [
-  { icon: BarChart3, titulo: "Dashboard Analítico", desc: "KPIs em tempo real: orçamentos, ganhos, perdas, faturamento e taxa de conversão." },
-  { icon: Users, titulo: "Funil de Vendas", desc: "Kanban completo: Novo → Em Atendimento → Orçamento → Ganho/Perdido." },
-  { icon: Calendar, titulo: "Agenda Inteligente", desc: "Agendamentos de orçamentos, manutenção e infraestrutura sem conflitos." },
-  { icon: MessageCircle, titulo: "Disparos WhatsApp", desc: "Histórico centralizado com mensagens automáticas via IA." },
-  { icon: Sparkles, titulo: "Mensagens com IA", desc: "Claude 4.5 gera saudações de aniversário e marcos personalizados." },
-  { icon: Bell, titulo: "Notificações Realtime", desc: "Sino com alertas de novos agendamentos e movimentações." },
+  {
+    img: "https://customer-assets.emergentagent.com/job_conectplus-crm/artifacts/brgozf89_imagem4.png",
+    titulo: "Dashboard Analítico em tempo real",
+    desc: "Acompanhe orçamentos, faturamento, satisfação e taxa de conversão em um painel completo de pós-venda. Visualize tendências, status de atendimentos e principais motivos com gráficos interativos que se atualizam automaticamente.",
+    tag: "Dashboard",
+  },
+  {
+    img: "https://customer-assets.emergentagent.com/job_conectplus-crm/artifacts/sgh4m3cx_imagem1.png",
+    titulo: "Mensagens automáticas pelo WhatsApp",
+    desc: "Celebre cada marco com seus clientes. A IA gera mensagens personalizadas de aniversário, 6 meses, 1 ano e 5 anos de parceria — enviadas direto no WhatsApp com um clique.",
+    tag: "WhatsApp",
+  },
+  {
+    img: "https://customer-assets.emergentagent.com/job_conectplus-crm/artifacts/lr61y7u8_imagem3.png",
+    titulo: "Aniversariantes & Marcos da parceria",
+    desc: "Nunca mais esqueça uma data importante. O sistema identifica automaticamente aniversariantes do dia e clientes que completam 6 meses, 1 ano ou 5 anos com você. Tudo organizado, pronto para ação.",
+    tag: "Datas",
+  },
+  {
+    img: "https://customer-assets.emergentagent.com/job_conectplus-crm/artifacts/ihukokd1_imagem2.png",
+    titulo: "Notificações nativas em tempo real",
+    desc: "Sino com badge, som de alerta e notificações no sistema operacional. Sua equipe sabe na hora quando um novo agendamento entra ou quando um cliente está fazendo aniversário — sem precisar dar F5.",
+    tag: "Realtime",
+  },
+];
 ];
 
 export default function Landing() {
@@ -156,14 +175,26 @@ export default function Landing() {
             </div>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-px bg-zinc-900">
-            {FEATURES.map((f, i) => (
-              <div key={i} className="bg-[#050505] p-8 hover:bg-[#0A0A0A] transition group" data-testid={`feature-${i}`}>
-                <f.icon className="w-7 h-7 text-emerald-500 mb-5" strokeWidth={1.5} />
-                <h3 className="font-heading text-xl font-medium mb-2 group-hover:text-emerald-400 transition">{f.titulo}</h3>
-                <p className="text-sm text-zinc-400 leading-relaxed">{f.desc}</p>
-              </div>
-            ))}
+          <div className="space-y-24 mt-8">
+            {FEATURES.map((f, i) => {
+              const reverse = i % 2 === 1;
+              return (
+                <div key={i} className={`grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-16 items-center ${reverse ? "lg:[&>*:first-child]:order-2" : ""}`} data-testid={`feature-${i}`}>
+                  <div className="lg:col-span-6 relative">
+                    <div className="absolute -inset-4 bg-emerald-500/10 blur-3xl rounded-full opacity-30 pointer-events-none"></div>
+                    <img src={f.img} alt={f.titulo} className="relative w-full rounded-2xl border border-zinc-800 shadow-2xl shadow-emerald-500/5" loading="lazy" />
+                  </div>
+                  <div className="lg:col-span-6">
+                    <span className="inline-block text-xs text-emerald-500 uppercase font-mono tracking-widest mb-4 px-3 py-1 bg-emerald-500/10 border border-emerald-500/30 rounded-full">/ {f.tag}</span>
+                    <h3 className="font-heading text-3xl lg:text-4xl font-semibold tracking-tight mb-5 leading-tight">{f.titulo}</h3>
+                    <p className="text-zinc-400 text-lg leading-relaxed">{f.desc}</p>
+                    <button onClick={() => navigate("/register")} data-testid={`feature-cta-${i}`} className="mt-6 text-sm text-emerald-400 hover:text-emerald-300 inline-flex items-center gap-2 group">
+                      Experimentar agora <ChevronRight className="w-4 h-4 group-hover:translate-x-1 transition" />
+                    </button>
+                  </div>
+                </div>
+              );
+            })}
           </div>
         </div>
       </section>
