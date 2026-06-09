@@ -222,6 +222,17 @@ async def create_visita(data: VisitaIn, user: dict = Depends(get_current_user)):
     await db.notifications.insert_one({
         "id": str(uuid.uuid4()),
         "id_usuario": user["id"],
+        "tipo": "visita",
+        "id_lead": data.id_lead,
+        "lead_nome": lead["nome_completo"],
+        "telefone": lead.get("telefone_whatsapp"),
+        "extra": {
+            "tipo_visita": data.tipo_visita,
+            "data_agendamento": data.data_agendamento,
+            "horario_agendamento": data.horario_agendamento,
+            "observacoes": data.observacoes_campo or "",
+        },
+        "event_key": f"visita-{visita['id']}",
         "titulo": "Nova visita agendada",
         "mensagem": f"{lead['nome_completo']} - {data.tipo_visita} em {data.data_agendamento} às {data.horario_agendamento}",
         "lida": False,
@@ -412,8 +423,52 @@ async def dashboard_stats(user: dict = Depends(get_current_user)):
     }
 
 # -------------------- Notifications --------------------
+async def _ensure_event_notifications(user_id: str):
+    """Cria notificações idempotentes para aniversários e marcos do dia."""
+    today_str = datetime.now().strftime("%Y-%m-%d")
+    mes_atual = datetime.now().strftime("%Y-%m")
+    leads = await db.leads.find({"id_usuario": user_id}, {"_id": 0}).to_list(5000)
+    for l in leads:
+        if _is_birthday_today(l.get("data_nascimento")):
+            event_key = f"aniversario-{l['id']}-{today_str}"
+            if not await db.notifications.find_one({"id_usuario": user_id, "event_key": event_key}):
+                await db.notifications.insert_one({
+                    "id": str(uuid.uuid4()),
+                    "id_usuario": user_id,
+                    "tipo": "aniversario",
+                    "id_lead": l["id"],
+                    "lead_nome": l["nome_completo"],
+                    "telefone": l.get("telefone_whatsapp"),
+                    "extra": {"data_nascimento": l.get("data_nascimento")},
+                    "event_key": event_key,
+                    "titulo": "🎂 Aniversariante hoje",
+                    "mensagem": f"{l['nome_completo']} está fazendo aniversário hoje!",
+                    "lida": False,
+                    "criado_em": datetime.now(timezone.utc).isoformat(),
+                })
+        m = _milestone(_months_between(l.get("data_cadastro", "")))
+        if m:
+            tipo_marco = {"6 meses": "marco_6_meses", "1 ano": "marco_1_ano", "5 anos": "marco_5_anos"}[m]
+            event_key = f"{tipo_marco}-{l['id']}-{mes_atual}"
+            if not await db.notifications.find_one({"id_usuario": user_id, "event_key": event_key}):
+                await db.notifications.insert_one({
+                    "id": str(uuid.uuid4()),
+                    "id_usuario": user_id,
+                    "tipo": tipo_marco,
+                    "id_lead": l["id"],
+                    "lead_nome": l["nome_completo"],
+                    "telefone": l.get("telefone_whatsapp"),
+                    "extra": {"marco": m, "data_cadastro": l.get("data_cadastro")},
+                    "event_key": event_key,
+                    "titulo": f"🎉 Marco de {m}",
+                    "mensagem": f"{l['nome_completo']} está completando {m} de parceria com a Conect+!",
+                    "lida": False,
+                    "criado_em": datetime.now(timezone.utc).isoformat(),
+                })
+
 @api.get("/notifications")
 async def list_notifications(user: dict = Depends(get_current_user)):
+    await _ensure_event_notifications(user["id"])
     notes = await db.notifications.find({"id_usuario": user["id"]}, {"_id": 0}).sort("criado_em", -1).limit(50).to_list(50)
     unread = sum(1 for n in notes if not n.get("lida"))
     return {"items": notes, "unread": unread}
@@ -436,6 +491,7 @@ async def startup():
     await db.visitas.create_index("id_usuario")
     await db.disparos.create_index("id_usuario")
     await db.notifications.create_index("id_usuario")
+    await db.notifications.create_index([("id_usuario", 1), ("event_key", 1)], unique=False)
     # Seed admin
     admin_email = os.environ.get("ADMIN_EMAIL", "admin@conectplus.com").lower()
     admin_password = os.environ.get("ADMIN_PASSWORD", "admin123")

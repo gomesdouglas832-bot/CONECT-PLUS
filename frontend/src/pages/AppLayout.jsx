@@ -1,8 +1,10 @@
 import { Link, NavLink, Outlet, useNavigate } from "react-router-dom";
-import { useEffect, useState, useCallback } from "react";
+import { useEffect, useState, useCallback, useRef } from "react";
 import { useAuth } from "../lib/auth";
 import api from "../lib/api";
-import { LayoutDashboard, Users, Calendar, MessageCircle, LogOut, Bell, Search } from "lucide-react";
+import { playNotificationSound, requestBrowserNotificationPermission, showBrowserNotification } from "../lib/notify";
+import NotificationModal from "../components/NotificationModal";
+import { LayoutDashboard, Users, Calendar, MessageCircle, LogOut, Bell, Search, Cake, PartyPopper } from "lucide-react";
 
 const NAV = [
   { to: "/dashboard", icon: LayoutDashboard, label: "Dashboard", testid: "nav-dashboard" },
@@ -11,22 +13,42 @@ const NAV = [
   { to: "/disparos", icon: MessageCircle, label: "Disparos WhatsApp", testid: "nav-disparos" },
 ];
 
+const iconForTipo = (tipo) => {
+  if (tipo === "aniversario") return Cake;
+  if (tipo?.startsWith("marco_")) return PartyPopper;
+  return Calendar;
+};
+
 export default function AppLayout() {
   const { user, logout } = useAuth();
   const navigate = useNavigate();
   const [notes, setNotes] = useState({ items: [], unread: 0 });
   const [open, setOpen] = useState(false);
+  const [selectedNote, setSelectedNote] = useState(null);
+  const knownIds = useRef(new Set());
+  const initialized = useRef(false);
 
   const loadNotes = useCallback(async () => {
     try {
       const { data } = await api.get("/notifications");
+      // Detect brand-new notifications (not seen before, and unread)
+      if (initialized.current) {
+        const newOnes = (data.items || []).filter(n => !knownIds.current.has(n.id) && !n.lida);
+        if (newOnes.length > 0) {
+          playNotificationSound();
+          newOnes.slice(0, 3).forEach(n => showBrowserNotification(n.titulo, n.mensagem));
+        }
+      }
+      (data.items || []).forEach(n => knownIds.current.add(n.id));
+      initialized.current = true;
       setNotes(data);
     } catch {}
   }, []);
 
   useEffect(() => {
+    requestBrowserNotificationPermission();
     loadNotes();
-    const t = setInterval(loadNotes, 10000); // polling 10s
+    const t = setInterval(loadNotes, 10000);
     return () => clearInterval(t);
   }, [loadNotes]);
 
@@ -40,9 +62,17 @@ export default function AppLayout() {
     loadNotes();
   };
 
+  const openNote = async (n) => {
+    setSelectedNote(n);
+    setOpen(false);
+    if (!n.lida) {
+      try { await api.post(`/notifications/${n.id}/read`); } catch {}
+      loadNotes();
+    }
+  };
+
   return (
     <div className="min-h-screen bg-[#050505] flex text-white">
-      {/* SIDEBAR */}
       <aside className="w-64 border-r border-zinc-900 bg-[#080808] hidden md:flex flex-col">
         <Link to="/dashboard" className="flex items-center gap-2 px-6 h-20 border-b border-zinc-900" data-testid="sidebar-logo">
           <div className="w-9 h-9 bg-emerald-500 rounded-md flex items-center justify-center font-heading font-bold text-black">C</div>
@@ -72,9 +102,7 @@ export default function AppLayout() {
         </div>
       </aside>
 
-      {/* MAIN */}
       <div className="flex-1 flex flex-col min-w-0">
-        {/* TOP */}
         <header className="h-20 border-b border-zinc-900 glass px-6 lg:px-10 flex items-center justify-between sticky top-0 z-40">
           <div className="flex items-center gap-3 flex-1 max-w-md">
             <Search className="w-4 h-4 text-zinc-500" />
@@ -99,13 +127,21 @@ export default function AppLayout() {
                 <div className="max-h-96 overflow-y-auto">
                   {notes.items.length === 0 ? (
                     <div className="p-8 text-center text-sm text-zinc-500">Nenhuma notificação</div>
-                  ) : notes.items.map(n => (
-                    <div key={n.id} className={`px-4 py-3 border-b border-zinc-900 last:border-0 ${!n.lida ? "bg-emerald-500/5" : ""}`}>
-                      <div className="font-medium text-sm">{n.titulo}</div>
-                      <div className="text-xs text-zinc-400 mt-0.5">{n.mensagem}</div>
-                      <div className="text-[10px] text-zinc-600 mt-1 font-mono">{new Date(n.criado_em).toLocaleString("pt-BR")}</div>
-                    </div>
-                  ))}
+                  ) : notes.items.map(n => {
+                    const Icon = iconForTipo(n.tipo);
+                    return (
+                      <button key={n.id} onClick={() => openNote(n)} data-testid={`notification-item-${n.id}`}
+                        className={`w-full text-left px-4 py-3 border-b border-zinc-900 last:border-0 hover:bg-white/5 transition flex gap-3 ${!n.lida ? "bg-emerald-500/5" : ""}`}>
+                        <Icon className="w-4 h-4 text-emerald-400 mt-0.5 shrink-0" strokeWidth={1.5} />
+                        <div className="flex-1 min-w-0">
+                          <div className="font-medium text-sm">{n.titulo}</div>
+                          <div className="text-xs text-zinc-400 mt-0.5 truncate">{n.mensagem}</div>
+                          <div className="text-[10px] text-zinc-600 mt-1 font-mono">{new Date(n.criado_em).toLocaleString("pt-BR")}</div>
+                        </div>
+                        {!n.lida && <span className="w-2 h-2 rounded-full bg-emerald-500 mt-2 shrink-0"></span>}
+                      </button>
+                    );
+                  })}
                 </div>
               </div>
             )}
@@ -116,6 +152,8 @@ export default function AppLayout() {
           <Outlet context={{ refreshNotes: loadNotes }} />
         </main>
       </div>
+
+      <NotificationModal note={selectedNote} onClose={() => setSelectedNote(null)} onAfterAction={loadNotes} />
     </div>
   );
 }

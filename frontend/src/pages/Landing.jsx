@@ -5,21 +5,21 @@ import { Check, ChevronRight, Activity, Calendar, MessageCircle, BarChart3, Bell
 const PLANS = [
   {
     nome: "Básico",
-    preco: "R$ 97",
+    preco: "R$ 47,90",
     destaque: false,
     descricao: "Para quem está começando",
     features: ["Até 200 leads", "Funil de vendas", "Agenda de visitas", "1 usuário", "Suporte por e-mail"],
   },
   {
     nome: "Master",
-    preco: "R$ 247",
+    preco: "R$ 198,97",
     destaque: true,
     descricao: "O mais escolhido por times de pós-vendas",
     features: ["Leads ilimitados", "Funil + Kanban completo", "Disparos WhatsApp ilimitados", "Mensagens IA personalizadas", "Aniversariantes & marcos", "Notificações em tempo real", "Até 5 usuários"],
   },
   {
     nome: "Plus",
-    preco: "R$ 497",
+    preco: "R$ 349,90",
     destaque: false,
     descricao: "Para operações de alta performance",
     features: ["Tudo do Master", "Usuários ilimitados", "API & integrações", "BI avançado", "Gerente de sucesso dedicado", "SLA prioritário"],
